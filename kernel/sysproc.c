@@ -110,3 +110,16 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+uint64 sys_getpinfo(void)
+{
+uint64 buf;
+int max;
+// declare a uint64 for buf and an int for max
+argaddr(0, &buf);  // read argument 0 into buf with argaddr
+argint(1,&max);  // read argument 1 into max with argint
+  if (max <= 0) return -1;
+return procinfo(buf, max);
+}
+
+
+

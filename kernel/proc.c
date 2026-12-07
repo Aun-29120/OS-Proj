@@ -5,7 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
-
+#include "pinfo.h"
 struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
@@ -700,4 +700,30 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+int
+procinfo(uint64 buf, int max)
+{
+  struct proc *p;
+  struct pinfo info;
+  int count = 0;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    if (count == max)
+      break;
+    acquire(&p->lock);
+    if (p->state == UNUSED) {
+      release(&p->lock);
+      continue;
+    }
+    info.pid = p->pid;
+    info.state = p->state;
+    safestrcpy(info.name, p->name, sizeof(info.name));
+    release(&p->lock);
+    if (copyout(myproc()->pagetable, myproc()->sz, buf + count * sizeof(info), (char *)&info, sizeof(info)) < 0)
+      return -1;
+    count++;
+  }
+
+  return count;
 }
