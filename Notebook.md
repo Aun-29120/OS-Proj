@@ -34,9 +34,14 @@ Why line 143 and not 142? I tried it but did not give the result because breakin
 ```
 pid 3 is a child of the shell. When I typed l, the shell forked a child (pid 3, still named sh) to run it. There's no program called l so exec failed stderr (fd 2).
 
-### Steps from ecall to the first line of sys_getpinfo
-(after 1.2)
-
+### Steps from ecall to the first line of sys_getpinfo (after 1.2)
+1)A user program calls getpinfo. values in regs-> buf into a0, max into a1.
+2)a7 = SYS_getpinfo (23), then ecall.
+3)ecall switches to supervisor mode, remembers where the user program was (in sepc),checks scause=8 hence a syscall, and jumps to uservec.
+3)uservec (in trampoline.S) saves every user reg into trapframe and switches to the kernel's stack and memory map and jumps to usertrap().
+4)usertrap() sees syscall. It moves the saved pc (trapframe->epc) forward by 4 bytes so ecall not repeated. 
+5)syscall() reads a7 from the trapframe and gets 23. It looks up 23 in the syscalls[] table, finds sys_getpinfo, and calls it.
+6)sys_getpinfo : argaddr(0, &buf) reads buf back out of trapframe->a0
 
 ## Entry - 1 Aun Haider
 Call: read from sh
