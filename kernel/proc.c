@@ -716,6 +716,7 @@ procinfo(uint64 buf, int max)
       release(&p->lock);
       continue;
     }
+    memset(&info, 0, sizeof(info));
     info.pid = p->pid;
     info.state = p->state;
     safestrcpy(info.name, p->name, sizeof(info.name));

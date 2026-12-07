@@ -1,0 +1,23 @@
+#include "kernel/types.h"
+#include "kernel/stat.h"
+#include "user/user.h"
+#include "kernel/pinfo.h"
+#include "kernel/param.h"
+
+
+char states[6][10] = {"UNUSED", "USED", "SLEEPING", "RUNNABLE", "RUNNING", "ZOMBIE"};
+
+int main(){
+    struct pinfo info[NPROC];
+    int n = getpinfo(info, NPROC);
+    if (n < 0){
+        fprintf(2,"ps: error getting process info\n");
+        exit(1);
+    }
+    fprintf(1,"PID\tState\tName\n");
+    for (int i = 0; i< n; i++){
+        fprintf(1,"%d\t%s\t%s\n", info[i].pid, states[info[i].state], info[i].name);
+
+    }
+    exit(0);
+}
