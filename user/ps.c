@@ -16,6 +16,10 @@ int main(){
     }
     fprintf(1,"PID\tState\tName\n");
     for (int i = 0; i< n; i++){
+        if (info[i].state <0 || info[i].state >= 6){
+            fprintf(2,"ps: invalid state for process %d\n", info[i].pid);
+            continue;
+        }
         fprintf(1,"%d\t%s\t%s\n", info[i].pid, states[info[i].state], info[i].name);
 
     }

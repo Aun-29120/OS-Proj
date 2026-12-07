@@ -67,3 +67,8 @@ Call 2: Fork a7 = 1
     (gdb) p p->name, p->pid    -> "sh", 2
     (gdb) finish
     (gdb) p p->trapframe->a0   -> 5   (child's pid, returned to the parent)
+
+Task 1.3 ps:
+The array containing each process info lives on the user stack and is size 64 because NPROC is 64 which is the maximum number of processes
+in user/ps.c we also check that the state is in acceptable range before ptinting the table so we know when to update the code if a new state is incldued
+ansd since the states arrive in numbers were mapping it words using the states[] array.
