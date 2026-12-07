@@ -124,6 +124,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->nsyscall = 0;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -719,6 +720,7 @@ procinfo(uint64 buf, int max)
     memset(&info, 0, sizeof(info));
     info.pid = p->pid;
     info.state = p->state;
+    info.nsyscall = p -> nsyscall;
     safestrcpy(info.name, p->name, sizeof(info.name));
     release(&p->lock);
     if (copyout(myproc()->pagetable, myproc()->sz, buf + count * sizeof(info), (char *)&info, sizeof(info)) < 0)

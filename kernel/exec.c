@@ -137,6 +137,10 @@ kexec(char *path, char **argv)
   p->trapframe->sp = sp;         // initial stack pointer
   proc_freepagetable(oldpagetable, oldsz);
 
+
+  p -> nsyscall = 0;
+
+
   return argc; // this ends up in a0, the first argument to main(argc, argv)
 
 bad:
