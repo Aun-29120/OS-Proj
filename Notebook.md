@@ -72,3 +72,14 @@ Task 1.3 ps:
 The array containing each process info lives on the user stack and is size 64 because NPROC is 64 which is the maximum number of processes
 in user/ps.c we also check that the state is in acceptable range before ptinting the table so we know when to update the code if a new state is incldued
 ansd since the states arrive in numbers were mapping it words using the states[] array.
+
+Task 1.4:
+The nsyscall variable is decalred in proc.h in the private section of struct proc as this count is different for each process. Its incremented in syscall.c after the num value is saved, reason is so that the failed system calls are also included in this as we have already jumped from userpsace to kernel space. Also its incremented before the handler runs because exit never returns back to syscall so if it was after the handler the exit call would never get counted. Its reset in exec.c before the bad exec so that it doesnt accidently reset the count of the running process. And its first initiallised to 0 in alloc proc when an proc is found. Fork doesnt need any code because the child gets 0 from alloc proc and kfork doesnt copy the field from the parent.
+No lock is needed because there is only one writer which is the process itself on its own syscall path. procinfo does hold p->lock while copying the fields but the increment in syscall() doesnt take p->lock so the lock doesnt stop them overlapping, so ps might see a count one behind but thats harmless as its just a count.
+
+$ ps
+PID     State          Name     NSYSCALL
+1       SLEEPING        init    23
+2       SLEEPING        sh      8
+3       RUNNING         ps      1
+
