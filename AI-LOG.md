@@ -16,40 +16,42 @@ A: User side: int getpinfo(struct pinfo*, int) in user/user.h; its body is the s
 
 
 
+# AI-LOG
+
 ## 2026-12-07 [AH] Milestone 1 general
 Tool: Claude Opus 5.5
 Asked: to explain the syscall path trampoline trapframe copyout and locks and help with git and gdb setup 
 Got: only explanations because it didnt write code for the numbered tasks and asked me questions instead
 Verified: yes checked against our source tree and in gdb
-Used: wrote all the code and justification myself and it didnt edit any source files it only wrote the transcripts in ai because i asked
+Used: decided where the increment and exec reset go in 1.4 and wrote the code and justification 
 
 ## 2026-12-07 [AH] Milestone 1 task 1.2
 Tool: Claude Opus 5.5
 Asked: to review procinfo in proc.c which Momina wrote
 Got: info wasnt zeroed so leftover kernel stack bytes leak to the user through name
 Verified: yes filestat in file.c does a memset before copyout and max <= 0 is already rejected in sys_getpinfo
-Used: added the memset myself in commit a4cda63
+Used: added a memset to zero info before it gets filled and copied out in commit a4cda63
 
 ## 2026-12-07 [AH] Milestone 1 task 1.3
 Tool: Claude Opus 5.5
 Asked: to review my ps.c and why the columns were off
 Got: the uint64 cast breaks the build and errors should go to fd 2 and proc.h cant be included in user code and states was missing ZOMBIE with no range check and tabs were shifting the SLEEPING row
 Verified: yes checked against user.h cat.c procdump and the build
-Used: fixed each one myself and wrote the bug causes in my notebook
+Used: removed the cast and sent errors to fd 2 and took out the proc.h include and added ZOMBIE and a range check to states and added spacing in the column names and wrote the bug causes in my notebook
 
 ## 2026-12-07 [AH] Milestone 1 task 1.4
 Tool: Claude Opus 5.5
 Asked: about the nsyscall undefined error and how to check the counter works and feedback on my notes
 Got: i didnt save the field in proc.h and needed p->nsyscall and my exec reset was after return argc so it never ran and procinfo wasnt copying the field so ps showed 0
 Verified: yes gdb showed it going up by 1 each call and the ps counts match the code
-Used: fixed and retyped it myself and the justification in the notebook is mine
+Used: added nsyscall to struct proc and changed it to p->nsyscall and moved the exec reset before return argc and added the field to procinfo 
 
 ## 2026-12-07 [AH] Milestone 1 test code not a numbered task
 Tool: Claude Opus 5.5
 Asked: for a throwaway test for bad pointer and max <= 0 because i got the logic wrong three times
 Got: badptr.c with four checks that print OK or WRONG
 Verified: yes all four printed OK and no panic
-Used: ran it once then removed it
+Used: ran it once for confirmation then removed it
 
 ## 2026-12-07 [AH] Personal reference notes
 Tool: Claude Opus 5.5
