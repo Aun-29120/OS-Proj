@@ -36,3 +36,29 @@ pid 3 is a child of the shell. When I typed l, the shell forked a child (pid 3, 
 
 ### Steps from ecall to the first line of sys_getpinfo
 (after 1.2)
+
+
+## Entry - 1 Aun Haider
+Call: read from sh
+    (gdb) break syscall
+    (gdb) continue
+    Breakpoint 1, syscall () at kernel/syscall.c:138
+    (gdb) bt
+    #0  syscall () at kernel/syscall.c:138
+    #1  0x0000000080002666 in usertrap () at kernel/trap.c:68
+    #2  0x0000003ffffff09c in ?? ()
+    (gdb) p p->trapframe->a7   ->5   (SYS_read)
+    (gdb) p p->name            -> "sh"
+    (gdb) finish               -> back in usertrap, trap.c:81
+    (gdb) p p->trapframe->a0   -> 1   (one byte read)
+
+Call 2: Fork a7 = 1
+    (gdb) break kernel/syscall.c:142 if p->trapframe->a7 == 1
+    (gdb) continue
+    (gdb) bt 
+    #0  syscall () at kernel/syscall.c:142
+    #1  0x0000000080002666 in usertrap () at kernel/trap.c:68
+    #2  0x0000003ffffff09c in ?? ()                  
+    (gdb) p p->name, p->pid    -> "sh", 2
+    (gdb) finish
+    (gdb) p p->trapframe->a0   -> 5   (child's pid, returned to the parent)
