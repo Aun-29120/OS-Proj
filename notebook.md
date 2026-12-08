@@ -83,3 +83,8 @@ PID     State          Name     NSYSCALL
 2       SLEEPING        sh      8
 3       RUNNING         ps      1
 
+## Entry 2 - Aun Haider
+
+Task 2.1:
+nsched and rticks both declared in proc.h. rticks is inrecemneted in both usertrap() and kerneltrap() so the count is never lost. The count is also reset in alloc proc as its a new process.
+

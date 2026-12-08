@@ -125,6 +125,8 @@ found:
   p->pid = allocpid();
   p->state = USED;
   p->nsyscall = 0;
+  p->nsched = 0;
+  p->rticks = 0;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -450,6 +452,7 @@ scheduler(void)
         // to release its lock and then reacquire it
         // before jumping back to us.
         p->state = RUNNING;
+        p -> nsched++;
         c->proc = p;
         swtch(&c->context, &p->context);
 
@@ -721,6 +724,8 @@ procinfo(uint64 buf, int max)
     info.pid = p->pid;
     info.state = p->state;
     info.nsyscall = p -> nsyscall;
+    info.nsched = p -> nsched;
+    info.rticks = p -> rticks;
     safestrcpy(info.name, p->name, sizeof(info.name));
     release(&p->lock);
     if (copyout(myproc()->pagetable, myproc()->sz, buf + count * sizeof(info), (char *)&info, sizeof(info)) < 0)

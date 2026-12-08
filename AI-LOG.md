@@ -57,3 +57,10 @@ Used: ran it once for confirmation then removed it
 Tool: Claude Opus 5.5
 Asked: for PDF summaries of 1.3 and 1.4 to revise from
 Used: only for my own study and kept outside the repo and not in the notebook or report
+
+## 2026-12-08 [SK] Milestone 2, task 2.1
+Tool: Claude
+Asked: what task 2.1 requires (rticks and nsched, exported via getpinfo, shown in ps), plus follow-ups: where to count rticks (usertrap/kerneltrap), which proc.h section the fields go in, a "nsched undefined" compile error, increment order vs yield(), using myproc() in kerneltrap, resetting in allocproc vs exec, and misaligned ps output
+Got: plan: fields in struct proc, zeroed in allocproc (slots are reused; exec keeps the same process so no reset there), nsched++ in scheduler() when a process is picked, rticks++ on timer ticks in both usertrap and kerneltrap (skip when idle; use myproc() once with a null check), take p->lock for the increment and release it before yield(). Both fields go under the p->lock section because ps reads them through getpinfo. The compile error came from using the bare name instead of going through p. For ps: a stray \n in the middle of each format string split the rows, and tabs misalign columns, so I need matching tabs or a padding helper. rticks = 0 can be normal for processes that mostly sleep.
+Verified: yes for the compile error (nsched++ was missing p->); [fill in] for the rest
+Used: fixed the nsched increment in scheduler();
