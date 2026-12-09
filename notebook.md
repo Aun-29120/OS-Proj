@@ -9,7 +9,6 @@ Breakpoints set at kernel/syscall.c:143 with conditions on `num`: `b kernel/sysc
 
 Why line 143 and not 142? I tried it but did not give the result because breaking at 143 stops after 142 has run, so num already holds the syscall number from a7. Otherwise it held junk.
 **Call 1: read (from sh)**
-```
 (gdb) p num            -> 5
 (gdb) p p->name        -> "sh"
 (gdb) p p->pid         -> 2
@@ -20,9 +19,7 @@ Why line 143 and not 142? I tried it but did not give the result because breakin
 (gdb) p p->trapframe->a0   -> 0     (before:fd=0)
 (gdb) next                          (waited until something was typed)
 (gdb) p p->trapframe->a0   -> 1     (after line 146, 1 byte read)
-```
 **Call 2: write (my second call)**
-```
 (gdb) p num -> 16
 (gdb) bt
 #0 syscall () at kernel/syscall.c:143
@@ -31,7 +28,6 @@ Why line 143 and not 142? I tried it but did not give the result because breakin
 (gdb) p p->trapframe->a0 -> 2 (before: fd 2)
 (gdb) next; next
 (gdb) p p->trapframe->a0 -> 1 (after: 1 byte written)
-```
 pid 3 is a child of the shell. When I typed l, the shell forked a child (pid 3, still named sh) to run it. There's no program called l so exec failed stderr (fd 2).
 
 ### Steps from ecall to the first line of sys_getpinfo (after 1.2)
@@ -87,4 +83,9 @@ PID     State          Name     NSYSCALL
 
 Task 2.1:
 nsched and rticks both declared in proc.h. rticks is inrecemneted in both usertrap() and kerneltrap() so the count is never lost. The count is also reset in alloc proc as its a new process.
+
+##Entry 2 - Momina Ali
+Task 2.3
+Task 2.3:
+Wrote user/schedtest.c and added in the Makefile. It forks one child per workload(child execs it, exits if exec fails), pauses T ticks, then prints getpinfo's pid,name,tickets,rticks,nsched for its children only(tickets = 0 for now). It then kills all children and calls wait() once per child so no zombies are left. Test (CPUS=1, T=300): spin spin gave 150/150 rticks; iobound showed 0 rticks but 150 nsched because its bursts end before the timer tick.
 
