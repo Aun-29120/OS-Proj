@@ -82,7 +82,7 @@ PID     State          Name     NSYSCALL
 ## Entry 2 - Aun Haider
 
 Task 2.1:
-nsched and rticks both declared in proc.h. rticks is inrecemneted in both usertrap() and kerneltrap() so the count is never lost. The count is also reset in alloc proc as its a new process.
+nsched and rticks both declared in proc.h, nsched is incremented in scheduler() after it finds a runnable process and marks it state to running. rticks is inrecemneted in both usertrap() and kerneltrap() so the count is never lost. The count is also reset in alloc proc as its a new process.
 
 ##Entry 2 - Momina Ali
 Task 2.3:
