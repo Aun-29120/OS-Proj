@@ -2,12 +2,14 @@ scenario,cpus,pid,name,tickets,rticks,nsched
 3spin,1,5,spin,0,100,105
 3spin,1,6,spin,0,100,101
 3spin,1,7,spin,0,100,101
-2spin_io,1,9,spin,0,150,150
-2spin_io,1,10,spin,0,150,150
-2spin_io,1,11,iobound,0,0,150
 3spin,3,4,spin,0,298,304
 3spin,3,5,spin,0,298,301
 3spin,3,6,spin,0,299,300
+# (a) 3 spins: on 1 CPU round robin splits time equally (100 ticks each, ~33%); on 3 CPUs each spin gets its own CPU (~298 ticks, ~100%).
+2spin_io,1,9,spin,0,150,150
+2spin_io,1,10,spin,0,150,150
+2spin_io,1,11,iobound,0,0,150
 2spin_io,3,8,spin,0,299,300
 2spin_io,3,9,spin,0,298,299
 2spin_io,3,10,iobound,0,0,305
+# (b) 2 spins + iobound: spins split 1 CPU 50/50 or get a full CPU each on 3; iobound is scheduled every tick (high nsched) but its bursts end before the timer fires, so it shows 0 rticks.
