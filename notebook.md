@@ -85,7 +85,6 @@ Task 2.1:
 nsched and rticks both declared in proc.h. rticks is inrecemneted in both usertrap() and kerneltrap() so the count is never lost. The count is also reset in alloc proc as its a new process.
 
 ##Entry 2 - Momina Ali
-Task 2.3
 Task 2.3:
 Wrote user/schedtest.c and added in the Makefile. It forks one child per workload(child execs it, exits if exec fails), pauses T ticks, then prints getpinfo's pid,name,tickets,rticks,nsched for its children only(tickets = 0 for now). It then kills all children and calls wait() once per child so no zombies are left. Test (CPUS=1, T=300): spin spin gave 150/150 rticks; iobound showed 0 rticks but 150 nsched because its bursts end before the timer tick.
-
+Task 2.4: Ran schedtest 300 with 1 and 3 cpus. Round robin gives every runnable process equal time, so there is no way to give one process more CPU than another; lottery tickets will fix that. With as many CPUs as busy processes, nobody waits and the scheduler barely matters, so the 1-CPU runs are the real test. iobound runs every tick but shows 0 rticks because its bursts end before the timer fires, so rticks undercounts such processes and hence aren't too trustable in judging lottery fairness
