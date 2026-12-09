@@ -71,3 +71,10 @@ Got: dceided fields in struct proc, zeroed in allocproc (slots are reused; exec 
 Verified: yes for the compile error (nsched++ was missing p->); [fill in] for the rest
 Used: fixed the nsched increment in scheduler(); all code written by hand.
 
+## 2026-12-09 [MA] Milestone 2, task 2.3 and 2.4
+Tool: Claude
+Asked: I asked Claude to explain my partner's tasks 2.1 (the rticks and nsched counters) and 2.2 (the spin and iobound programs) so I could do my tasks 2.3 and 2.4, without giving me solution code. I also asked it to check my plan for schedtest, review my fork and exec loop, explain a compile error, and explain why we test with both 1 CPU and 3 CPUs.
+Got: nsched counts how many turns a process gets. rticks counts how many timer ticks land while it is running. That is why iobound gets many turns but almost no ticks. schedtest is its own program. It should save each child's pid, make the child exit if exec fails, print only its own children from getpinfo, then kill all children and wait for each one so no zombies are left. For my loop, Claude said to also handle fork failing, check the number of arguments, and print a message if exec fails. The compile error happened because line 1 was missing #include. With 1 CPU, processes have to share, so that run tests the scheduler. With 3 CPUs, each spin gets its own CPU, so that run is the comparison. On 3 CPUs, CPU share should be worked out as a process's rticks divided by the total rticks of all the children. Still open: getpinfo has no tickets field yet.
+Verified: schedtest compiles after fixing the include
+Used: I fixed the include line and added checks for fork failing, too few arguments, too many workloads for the pids array, and exec failing.
+chat link: https://claude.ai/share/4b2beccb-af31-4df3-b3a8-ad5b98acccb5
