@@ -78,3 +78,12 @@ Got: nsched counts how many turns a process gets. rticks counts how many timer t
 Verified: schedtest compiles after fixing the include
 Used: I fixed the include line and added checks for fork failing, too few arguments, too many workloads for the pids array, and exec failing.
 chat link: https://claude.ai/share/4b2beccb-af31-4df3-b3a8-ad5b98acccb5
+
+## 2026-12-12 [MA] Milestone 3, task 3.1 and 3.2
+## 2026-12-11 [MA] Milestone 3, tasks 3.1, 3.2 and 3.3
+Tool: Claude
+Asked: I uploaded the handout and asked Claude to explain task 3.1 without solution code or a design. I followed up on why tickets live in struct proc, fork inheritance, the purpose of M3, task dependencies, the rand.c spinlock and seed, how 3.3 uses 3.1/3.2, and the locking and initial tickets value in userinit/kfork/allocproc.
+Got: 3.1 adds tickets (init 10, child copies parent) and settickets; export tickets via getpinfo. Tickets go in struct proc because they share the slot's lifetime and p->lock. Tickets change nothing until 3.3 with SCHED=LOTTERY. The rand spinlock stops two CPUs drawing the same number; the seed makes 1-CPU runs repeatable. kfork holds the child's lock only in parts and never the parent's. A reused slot keeps old tickets unless reset. The 3.3 requirements were left as questions for us.
+Verified: checked in own kernel/proc.c
+Used: same thing to make the required function. got a few syntax errors but the logic was fine and make qemu worked
+chat link: https://claude.ai/share/7112dff3-0e60-474f-9986-c39dea701910
