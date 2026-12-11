@@ -225,7 +225,7 @@ userinit(void)
 
   p = allocproc();
   initproc = p;
-
+  p->tickets = 10;
   p->cwd = namei("/");
 
   p->state = RUNNABLE;
@@ -276,8 +276,8 @@ kfork(void)
     release(&np->lock);
     return -1;
   }
-  np->sz = p->sz;
-
+    np->sz = p->sz;
+  np->tickets = p->tickets;
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
 

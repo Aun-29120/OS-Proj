@@ -26,7 +26,7 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int getpinfo(struct pinfo*, int);
-// ulib.c
+int settickets(int);// ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);
 void *memmove(void *, const void *, int);
