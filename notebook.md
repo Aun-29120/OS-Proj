@@ -88,3 +88,12 @@ nsched and rticks both declared in proc.h, nsched is incremented in scheduler() 
 Task 2.3:
 Wrote user/schedtest.c and added in the Makefile. It forks one child per workload(child execs it, exits if exec fails), pauses T ticks, then prints getpinfo's pid,name,tickets,rticks,nsched for its children only(tickets = 0 for now). It then kills all children and calls wait() once per child so no zombies are left. Test (CPUS=1, T=300): spin spin gave 150/150 rticks; iobound showed 0 rticks but 150 nsched because its bursts end before the timer tick.
 Task 2.4: Ran schedtest 300 with 1 and 3 cpus. Round robin gives every runnable process equal time, so there is no way to give one process more CPU than another; lottery tickets will fix that. With as many CPUs as busy processes, nobody waits and the scheduler barely matters, so the 1-CPU runs are the real test. iobound runs every tick but shows 0 rticks because its bursts end before the timer fires, so rticks undercounts such processes and hence aren't too trustable in judging lottery fairness
+
+
+##Entry 3 - Momina Ali
+    Task 3.1:
+    
+## Entry 3 - Momina Ali
+
+Task 3.1:
+Added int tickets to struct proc in proc.h. and a bunch of other entries in different header files. The first process gets 10 tickets in userinit, and kfork copies the parent's count to the child so it inherits tickets at fork while exec keeps them unchanged. sys_settickets reads n with argint, returns -1 if n is outside 1-1000, otherwise sets the caller's tickets and returns 0. It only changes the caller, so a process cannot change another process's share, and no process can be left with 0 tickets. 
