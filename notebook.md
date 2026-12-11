@@ -97,3 +97,9 @@ Task 2.4: Ran schedtest 300 with 1 and 3 cpus. Round robin gives every runnable 
 
 Task 3.1:
 Added int tickets to struct proc in proc.h. and a bunch of other entries in different header files. The first process gets 10 tickets in userinit, and kfork copies the parent's count to the child so it inherits tickets at fork while exec keeps them unchanged. sys_settickets reads n with argint, returns -1 if n is outside 1-1000, otherwise sets the caller's tickets and returns 0. It only changes the caller, so a process cannot change another process's share, and no process can be left with 0 tickets. 
+
+##Entry 4- Momina Ali
+Task 3.2:
+
+Task 3.2:
+xorshift64 random number generator. randinit sets up a spinlock and the seed, and rand() shifts and XORs to return the new value. Both are declared in files. Seeded with 030579, the last six digits of my(Momina Ali's) student ID. A spinlock protects the state because several CPUs can call rand() at the same time in the scheduler.
