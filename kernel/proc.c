@@ -444,6 +444,54 @@ scheduler(void)
     intr_on();
     intr_off();
 
+  #ifdef SCHED_LOTTERY
+    //summin up total tickets of all runnable processes
+    uint ticket_total = 0;
+    for (p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p -> lock);
+      if (p -> state == RUNNABLE) {
+        ticket_total += p -> tickets;
+      }
+      release (&p -> lock);
+    }
+
+    //if theres nothing to run then wait for an interrupt
+    if (ticket_total == 0){
+      asm volatile("wfi");
+      continue;   
+    }
+
+    uint winning_ticket = rand() % ticket_total;
+    uint ticket_count = 0;
+    for (p = proc; p < &proc[NPROC]; p++){
+      acquire(&p -> lock);
+
+      //check all runnable process and find the one with the winning ticket and run it
+      if (p -> state == RUNNABLE){
+        ticket_count += p -> tickets;
+        if (ticket_count > winning_ticket){
+          p -> state = RUNNING;
+          p -> nsched++;
+          c -> proc = p;
+          swtch(&c->context, &p->context);
+
+          // Don't re-enable interrupts on release.
+          mycpu()->intena = 0;
+
+          // Process is done running for now.
+          // It should have changed its p->state before coming back.
+          c->proc = 0;
+          release(&p -> lock);
+          break;
+        }
+      }
+      release(&p -> lock);
+    }
+
+
+      
+  #else
+
     int found = 0;
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
@@ -470,6 +518,7 @@ scheduler(void)
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
     }
+  #endif
   }
 }
 
@@ -726,6 +775,7 @@ procinfo(uint64 buf, int max)
     info.nsyscall = p -> nsyscall;
     info.nsched = p -> nsched;
     info.rticks = p -> rticks;
+    info.tickets = p -> tickets;
     safestrcpy(info.name, p->name, sizeof(info.name));
     release(&p->lock);
     if (copyout(myproc()->pagetable, myproc()->sz, buf + count * sizeof(info), (char *)&info, sizeof(info)) < 0)

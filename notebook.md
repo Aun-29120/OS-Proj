@@ -103,3 +103,21 @@ Task 3.2:
 
 Task 3.2:
 xorshift64 random number generator. randinit sets up a spinlock and the seed, and rand() shifts and XORs to return the new value. Both are declared in files. Seeded with 030579, the last six digits of my(Momina Ali's) student ID. A spinlock protects the state because several CPUs can call rand() at the same time in the scheduler.
+
+
+## Entry 3 - Aun Haider
+Task 3.3:
+SCHED picks up the selection criteria at build time using the user arguments with default its RR. Scehduler has the old RR loop under else so if they dont have SCHED_LOTTERY then its runs the old block. Lottery has two for loops first one counts the total number of tickets for all runnable process and then picks the winning ticket using winning_ticket = rand mod ticket_total and initializes ticket_count. the second one loops over all the runnable process and adds their tickets to ticket_count and find the one process with the winning ticket its where ticket_count > winning_ticket. Also if the ticket_total == 0 it wfi.
+
+Test (CPUS=1, LOTTERY), spin 10 & ; spin 30 & then ps after ~600 ticks:
+PID     State          Name     NSYSCALL        NSCHED  RTICKS
+6       RUNNABLE        spin    1               483         482
+5       RUNNABLE        spin    1               153         149
+pid 5 (10 tickets) got 149/631 = 23.6% pid 6 (30 tickets) got 482/631 = 76.4% close to 25/75
+
+Task 3.4:
+usertests -q passed under RR and LOTTERY with CPUS=1 and CPUS=3 all 4 runs ALL TESTS PASSED
+
+a) Each process's p -> lock protects its content. As there are two for loops. In both we lock the process first with acquire(&p -> lock) go through the process e.g (summing up the total tickets of all runnable processes) and unlock it before moving to the next so that the cpu can neevr hold two locks at once or deadlocks with other cpu's scheduler. The winner gets checked again that its still RUNNABLE and then set to RUNNING while we still hold its lock and the lock stays held through swtch until the process itself releases it. If another cpu tries to pick the same process it has to acquire the same lock first so by the time it gets it the state is already RUNNING and it just skips it.
+
+b) Bug: when i tested lottery with schedtest the tickets column was 0 for every process and there was no way to give two spins different tickets to check the 25/75 split. I found it by reading schedtest.c the 0 was hardcoded in the printf from 2.3 since tickets didnt exist back then and struct pinfo didnt have a tickets field so getpinfo couldnt return them anyway. Also every child just got 10 tickets from the shell because nothing was calling settickets. Fix was adding tickets to pinfo and procinfo so the real value shows and making spin take an optional ticket count (spin 30) that calls settickets on itself before spinning exec keeps the tickets so it works started both spins on one line with ; so one doesnt get a head start while typing the other.

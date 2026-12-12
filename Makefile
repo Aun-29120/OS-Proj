@@ -79,6 +79,14 @@ CFLAGS += -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin
 CFLAGS += -fno-builtin-free
 CFLAGS += -fno-builtin-memcpy -Wno-main
 CFLAGS += -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf
+
+SCHED ?= RR
+ifeq ($(filter $(SCHED),RR LOTTERY),)
+$(error SCHED must be RR or LOTTERY)
+
+endif
+CFLAGS += -DSCHED_$(SCHED)
+
 CFLAGS += -I.
 CFLAGS += $(shell $(CC) -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 
@@ -155,7 +163,7 @@ UPROGS=\
 	$U/_ps\
 	$U/_spin\
 	$U/_iobound\
-$U/_schedtest\
+	$U/_schedtest\
 	
 
 fs.img: mkfs/mkfs README $(UPROGS)

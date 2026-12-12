@@ -32,7 +32,7 @@ pids[i] = fork();
   for(int j = 0; j < cnt; j++)
     for(int i = 0; i < n; i++)
       if(info[j].pid == pids[i])
-        printf("%d,%s,0,%d,%d\n", info[j].pid, info[j].name, info[j].rticks, info[j].nsched);
+        printf("%d,%s,%d,%d,%d\n", info[j].pid, info[j].name, info[j].tickets, info[j].rticks, info[j].nsched);
 //kill
   for(int i = 0; i < n; i++)
     kill(pids[i]);

@@ -70,6 +70,7 @@ Asked: what task 2.1 requires (rticks and nsched, exported via getpinfo, shown i
 Got: dceided fields in struct proc, zeroed in allocproc (slots are reused; exec keeps the same process so no reset there), nsched++ in scheduler() when a process is picked, rticks++ on timer ticks in both usertrap and kerneltrap (skip when idle; use myproc() once with a null check), take p->lock for the increment and release it before yield(). Both fields go under the p->lock section because ps reads them through getpinfo. The compile error came from using the bare name instead of going through p. For ps: a stray \n in the middle of each format string split the rows, and tabs misalign columns, so I need matching tabs or a padding helper. rticks = 0 can be normal for processes that mostly sleep.
 Verified: yes for the compile error (nsched++ was missing p->); [fill in] for the rest
 Used: fixed the nsched increment in scheduler(); all code written by hand.
+chat link: https://claude.ai/chat/bdd43226-2383-4bd0-8747-0b502311ce26
 
 ## 2026-12-09 [MA] Milestone 2, task 2.3 and 2.4
 Tool: Claude
@@ -87,3 +88,12 @@ Got: 3.1 adds tickets (init 10, child copies parent) and settickets; export tick
 Verified: checked in own kernel/proc.c
 Used: same thing to make the required function. got a few syntax errors but the logic was fine and make qemu worked
 chat link: https://claude.ai/share/7112dff3-0e60-474f-9986-c39dea701910
+
+
+## 2026-12-13 [AH] Milestone 3, tasks 3.3 and 3.4
+Tool: Claude
+Asked: what the question was asking for and how to do the SCHED=RR / SCHED=LOTTERY build flag with explanation only and no code. Also asked what wfi does, what swtch does and whether my lottery branch was correct.
+Got: explained that lottery needs two passes one to count tickets of runnable processes and one to walk with a running sum and find the winner. Told me the count is only an estimate so the state has to be checked again under p->lock and the lock kept held through swtch. For the build flag it suggested SCHED ?= RR, an ifeq/filter check with $(error), and CFLAGS += -DSCHED_$(SCHED) after the original CFLAGS then #ifdef SCHED_LOTTERY in proc.c with RR in the #else. Explained wfi (pauses the CPU until an interrupt, so use it when the total is 0 and then continue). Explained swtch (saves the scheduler registers in c->context and loads the process registers, so the scheduler resumes after the swtch line when the process gives the CPU back). Also told me my first draft had = instead of == in the ticket_total check and that my second loop used nproc instead of NPROC.
+Verified: yes. Fixed both typos and it built. usertests -q passed for SCHED=RR and SCHED=LOTTERY with CPUS=1 and CPUS=3 (all 4 runs, make clean between policies). schedtest with 3 spin processes at 10 tickets each gave roughly equal shares (rticks 112, 92, 100).
+Used: wrote the Makefile flag and the lottery branch myself Claude only checked it and pointed out the typos. rand already existed from the previous task. 
+chat link:https://claude.ai/chat/4239b95e-8e16-4926-816c-ca24f8914069
