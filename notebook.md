@@ -134,3 +134,14 @@ lottery scheduling is fair in the long run but not in the short run. Every time 
 
 ## Entry 5 - Aun Haider
 Task 4.4: Drafted the initial draft of the report with most of the sections e.g design with the diagram, result and reflection.
+
+##Entry 6- Momina Ali
+Task 4.2 and 4.2
+
+## Entry 6 - Momina Ali
+
+Task 4.2 (a):
+Gave iobound and spin 10 tickets each (LOTTERY, CPUS=1, T=300, 3 runs, plus one run with iobound on 100). iobound did not get half the CPU: spin got about 300 rticks and iobound 0 every time. The lottery only picks among runnable processes, and iobound is almost always asleep , so spin wins by default. More tickets got iobound picked more often (nsched 150 went to 276), but it still slept before each timer tick, so it showed 0 rticks. Fix: might be compensation tickets, which boost a process that gives up its time slice early. Data in data/iobound_lottery.csv.
+
+Task 4.3:
+Asked Gemini how scheduler() and sched() cooperate and checked it against kernel/proc.c. Wrong: it said intena is saved on the CPU stack, but sched() keeps it in a local variable on the process's own kernel stack (proc.c:535, 547-549). Out of date: our tree has kexit(), not exit(). Imprecise: it described one scan, but our lottery build makes two passes. Full write-up in the report.
