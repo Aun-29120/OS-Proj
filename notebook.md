@@ -118,6 +118,8 @@ pid 5 (10 tickets) got 149/631 = 23.6% pid 6 (30 tickets) got 482/631 = 76.4% cl
 Task 3.4:
 usertests -q passed under RR and LOTTERY with CPUS=1 and CPUS=3 all 4 runs ALL TESTS PASSED
 
+## Entry 4 - Aun Haider
+
 a) Each process's p -> lock protects its content. As there are two for loops. In both we lock the process first with acquire(&p -> lock) go through the process e.g (summing up the total tickets of all runnable processes) and unlock it before moving to the next so that the cpu can neevr hold two locks at once or deadlocks with other cpu's scheduler. The winner gets checked again that its still RUNNABLE and then set to RUNNING while we still hold its lock and the lock stays held through swtch until the process itself releases it. If another cpu tries to pick the same process it has to acquire the same lock first so by the time it gets it the state is already RUNNING and it just skips it.
 
 b) Bug: when i tested lottery with schedtest the tickets column was 0 for every process and there was no way to give two spins different tickets to check the 25/75 split. I found it by reading schedtest.c the 0 was hardcoded in the printf from 2.3 since tickets didnt exist back then and struct pinfo didnt have a tickets field so getpinfo couldnt return them anyway. Also every child just got 10 tickets from the shell because nothing was calling settickets. Fix was adding tickets to pinfo and procinfo so the real value shows and making spin take an optional ticket count (spin 30) that calls settickets on itself before spinning exec keeps the tickets so it works started both spins on one line with ; so one doesnt get a head start while typing the other.
@@ -129,3 +131,6 @@ Task 4.1: I took K = 79 from my ID (030579), which gave the three spins 10, 40 a
 Results: mean absolute error was 5.1 percentage points at T=50, 1.3 at T=200 and 1.1 at T=1000. At T=50 single runs were far off (the 10-ticket spin got anywhere from 4% to 23.5%), while at T=1000 it stayed between 11.0% and 11.7%, close to the expected 11.1%. The data is in data/ratio.csv and the two plots are data/observed_vs_expected.png and data/error_vs_length.png.
 
 lottery scheduling is fair in the long run but not in the short run. Every time the scheduler picks a process, it's basically a random draw, so in a short run luck matters a lot. At 50 ticks, the process with 10 tickets sometimes got way more than its share and sometimes way less. When I ran it longer, the lucky and unlucky draws started canceling each other out, and each process ended up close to the share its tickets promised. At 1000 ticks the numbers were almost exactly what I expected. 
+
+## Entry 5 - Aun Haider
+Task 4.4: Drafted the initial draft of the report with most of the sections e.g design with the diagram, result and reflection.
