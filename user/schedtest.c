@@ -11,13 +11,14 @@ int
 main(int argc, char *argv[])
 {
 int T = atoi(argv[1]);
-int n = argc - 2;
+int n = (argc - 2)/2;
 int pids[NPROC];
 //fork + exec nd save pids
 for(int i = 0; i < n; i++){
 pids[i] = fork();
  if(pids[i] == 0){
- char *args[] = {argv[i + 2], 0};
+ char *args[] = {argv[2 + 2*i], 0};
+ settickets(atoi(argv[3 + 2*i]));
  exec(args[0], args);
  exit(1);
     }
