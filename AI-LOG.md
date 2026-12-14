@@ -105,10 +105,28 @@ Verified: yes exec.c only resets p->name (130) and p->nsyscall (141), rebooted r
 Used: n = (argc - 2)/2, settickets(atoi(argv[3 + 2*i])) before exec in user/schedtest.c, and all 4.1 trials in one boot
 Link: https://gemini.google.com/app/cafca1a55db0f822
 
-## 2026-12-14 [MA]
+
+## Entry 6 - Momina Ali
+## 2026-12-14 [MA] Milestone 4, task 4.2
+Tool: Gemini (web)
+Asked: whether a sleeping process's tickets count in the draw, why iobound doesn't get half the CPU with equal tickets, what compensation tickets are, why iobound gets scheduled 150 times but shows 0 rticks, whether I just test spin vs iobound, and if I can try iobound with 10 vs 100 tickets
+Got: only RUNNABLE processes count, so spin wins whenever iobound is asleep; iobound runs a tiny burst and sleeps before the timer tick, so rticks stays 0; compensation tickets boost a process that uses only part of its slice (10 tickets at 20% use = 50); with 100 tickets iobound gets picked more often but rticks should still stay near 0
+Verified: yes our lottery only adds tickets for RUNNABLE processes (proc.c:452) and rticks only goes up on a timer tick (trap.c:85-86, 158-159). My runs matched: iobound 0 rticks with nsched 144-161 at 10 tickets and 276 at 100
+Used: ran schedtest 300 spin 10 iobound 10 three times plus the 100-ticket run; data/iobound_lottery.csv, notebook entry 6, analysis in the report
+Link: https://gemini.google.com/app/b45a5b64b63b8007
+
+## 2026-12-14 [MA] Milestone 4, task 4.3
+Tool: Gemini (web)
+Asked: where sched() saves intena (CPU stack or the process's kernel stack), and how a two-pass lottery scheduler() differs from xv6's normal scan, and a bunch of other questions about why im getting different values each time
+Got: intena is a local variable on the process's own kernel stack; the lottery sums RUNNABLE tickets in pass 1, goes to wfi if the total is 0, re-checks RUNNABLE in pass 2 and breaks after one swtch
+Verified: yes sched() keeps intena in a local variable (proc.c:535, 547-549); our lottery passes are at proc.c:449-489, with wfi at 459-462 and break after swtch at 485. This confirmed the first Gemini answer was wrong to say "CPU stack"
+Used: AI check section of the report, notebook entry 6
+Link: https://gemini.google.com/app/b45a5b64b63b8007
+
+https://gemini.google.com/app/b45a5b64b63b8007
+
+## 2026-12-14 [MA and AH]
 Tool: Chatgpt
 Asked: My teammate and I had made pdfs of each milestone task we did, so for a comprehensive revision, I gave those pdfs to chatgpt to help me understand the entire flow. Then followed it throughout every line of code(can check in my class notes)
+Link: //chatgpt.com/c/6b1f9ed1-e010-83ec-ab4e-a9cd11102a74
 
-## 2026-12-14 [MA]
-Tool: Claude
-Asked: My teammate and I had made pdfs of each milestone task we did, so for a comprehensive revision, I gave those pdfs to chatgpt to help me understand the entire flow. Then followed it throughout every line of code(can check in my class notes)
