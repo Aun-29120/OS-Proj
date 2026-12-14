@@ -1,0 +1,9 @@
+trial,pid,name,tickets,rticks,nsched
+1,4,spin,10,301,306
+1,5,iobound,10,0,144
+2,7,spin,10,300,300
+2,8,iobound,10,0,150
+3,10,spin,10,301,301
+3,11,iobound,10,0,161
+extra,13,spin,10,302,302
+extra,14,iobound,100,0,276
