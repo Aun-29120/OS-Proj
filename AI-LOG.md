@@ -80,7 +80,6 @@ Verified: schedtest compiles after fixing the include
 Used: I fixed the include line and added checks for fork failing, too few arguments, too many workloads for the pids array, and exec failing.
 chat link: https://claude.ai/share/4b2beccb-af31-4df3-b3a8-ad5b98acccb5
 
-## 2026-12-12 [MA] Milestone 3, task 3.1 and 3.2
 ## 2026-12-11 [MA] Milestone 3, tasks 3.1, 3.2 and 3.3
 Tool: Claude
 Asked: I uploaded the handout and asked Claude to explain task 3.1 without solution code or a design. I followed up on why tickets live in struct proc, fork inheritance, the purpose of M3, task dependencies, the rand.c spinlock and seed, how 3.3 uses 3.1/3.2, and the locking and initial tickets value in userinit/kfork/allocproc.
@@ -97,3 +96,19 @@ Got: explained that lottery needs two passes one to count tickets of runnable pr
 Verified: yes. Fixed both typos and it built. usertests -q passed for SCHED=RR and SCHED=LOTTERY with CPUS=1 and CPUS=3 (all 4 runs, make clean between policies). schedtest with 3 spin processes at 10 tickets each gave roughly equal shares (rticks 112, 92, 100).
 Used: wrote the Makefile flag and the lottery branch myself Claude only checked it and pointed out the typos. rand already existed from the previous task. 
 chat link:https://claude.ai/chat/4239b95e-8e16-4926-816c-ca24f8914069
+
+## 2026-12-14 [MA] Milestone 4, task 4.1
+tOOL: GEMINI
+Asked: where between fork() and exec() a child can set its tickets, why tickets survive exec(), whether rebooting with a fixed rand() seed gives the same results, what argv looks like for "schedtest 50 spin 10 spin 40 spin 40", how to get the number of children from argc, and how "10" becomes the number 10
+Got: call settickets() in the child before exec, exec keeps struct proc so tickets survive, run trials in one boot, basically argv and atoi explained in detail and how they work.
+Verified: yes exec.c only resets p->name (130) and p->nsyscall (141), rebooted runs were almost identical (113/91/99 vs 112/92/100); tested the indexing in xv6; checked atoi in user/ulib.c. Ignored its claim that the default tickets are set in allocproc (ours is 10 in userinit) and its suggestion to pass T to spin
+Used: n = (argc - 2)/2, settickets(atoi(argv[3 + 2*i])) before exec in user/schedtest.c, and all 4.1 trials in one boot
+Link: https://gemini.google.com/app/cafca1a55db0f822
+
+## 2026-12-14 [MA]
+Tool: Chatgpt
+Asked: My teammate and I had made pdfs of each milestone task we did, so for a comprehensive revision, I gave those pdfs to chatgpt to help me understand the entire flow. Then followed it throughout every line of code(can check in my class notes)
+
+## 2026-12-14 [MA]
+Tool: Claude
+Asked: My teammate and I had made pdfs of each milestone task we did, so for a comprehensive revision, I gave those pdfs to chatgpt to help me understand the entire flow. Then followed it throughout every line of code(can check in my class notes)
